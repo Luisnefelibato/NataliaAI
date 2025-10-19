@@ -289,6 +289,16 @@ async function sendWelcomeMessage() {
     });
     
     saveConversationHistory();
+    
+    // Reproducir mensaje de bienvenida con voz
+    try {
+        updateStatus('Generando voz...', 'processing');
+        await speakText(welcomeMsg);
+        updateStatus('En línea', 'online');
+    } catch (error) {
+        console.error('❌ Error al generar voz de bienvenida:', error);
+        updateStatus('En línea', 'online');
+    }
 }
 
 // =============================================================================
@@ -359,7 +369,15 @@ async function handleChatSubmit(e) {
         // Guardar historial
         saveConversationHistory();
         
-        updateStatus('En línea', 'online');
+        // Convertir respuesta a voz con ElevenLabs
+        updateStatus('Generando voz...', 'processing');
+        try {
+            await speakText(response);
+            updateStatus('En línea', 'online');
+        } catch (voiceError) {
+            console.error('❌ Error al generar voz:', voiceError);
+            updateStatus('En línea', 'online');
+        }
         
     } catch (error) {
         console.error('❌ Error al procesar mensaje:', error);
@@ -538,6 +556,82 @@ function handleReset() {
         sendWelcomeMessage();
         
         console.log('🔄 Conversación reiniciada');
+    }
+}
+
+// =============================================================================
+// ELEVENLABS TEXT-TO-SPEECH
+// =============================================================================
+
+async function speakText(text) {
+    console.log('🔊 Generando voz con ElevenLabs...');
+    
+    try {
+        const url = `${CONFIG.ELEVENLABS_API_URL}${CONFIG.ELEVENLABS_VOICE_ID}`;
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Accept': 'audio/mpeg',
+                'Content-Type': 'application/json',
+                'xi-api-key': CONFIG.ELEVENLABS_API_KEY
+            },
+            body: JSON.stringify({
+                text: text,
+                model_id: CONFIG.ELEVENLABS_MODEL,
+                voice_settings: {
+                    stability: 0.5,
+                    similarity_boost: 0.75,
+                    style: 0.0,
+                    use_speaker_boost: true
+                }
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`ElevenLabs API error: ${response.status}`);
+        }
+        
+        // Obtener el audio como blob
+        const audioBlob = await response.blob();
+        
+        // Crear URL del blob
+        const audioUrl = URL.createObjectURL(audioBlob);
+        
+        // Reproducir el audio
+        const audio = new Audio(audioUrl);
+        
+        // Promesa para esperar a que termine la reproducción
+        return new Promise((resolve, reject) => {
+            audio.onplay = () => {
+                console.log('🔊 Reproduciendo audio...');
+                updateStatus('🔊 Hablando...', 'processing');
+            };
+            
+            audio.onended = () => {
+                console.log('✅ Audio reproducido completamente');
+                URL.revokeObjectURL(audioUrl); // Limpiar memoria
+                updateStatus('En línea', 'online');
+                resolve();
+            };
+            
+            audio.onerror = (error) => {
+                console.error('❌ Error al reproducir audio:', error);
+                URL.revokeObjectURL(audioUrl);
+                updateStatus('En línea', 'online');
+                reject(error);
+            };
+            
+            audio.play().catch(error => {
+                console.error('❌ Error al iniciar reproducción:', error);
+                updateStatus('En línea', 'online');
+                reject(error);
+            });
+        });
+        
+    } catch (error) {
+        console.error('❌ Error en speakText:', error);
+        throw error;
     }
 }
 
