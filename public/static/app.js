@@ -31,6 +31,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Setup event listeners
     setupEventListeners();
     
+    // Inicializar visualización JARVIS
+    initJarvisVisualization();
+    
     // Verificar si hay datos guardados
     checkSavedData();
     
@@ -422,6 +425,9 @@ function updateVoiceUI(state, message = '') {
     
     if (!btn || !statusEl || !transcriptEl || !pulseEl) return;
     
+    // Actualizar visualización JARVIS
+    updateJarvisVisualization(state);
+    
     switch (state) {
         case 'idle':
             btn.disabled = false;
@@ -443,7 +449,7 @@ function updateVoiceUI(state, message = '') {
             btn.classList.add('opacity-50');
             pulseEl.classList.add('hidden');
             statusEl.textContent = '🤖 Natalia está pensando...';
-            transcriptEl.textContent = message;
+            transcriptEl.textContent = `"${message.substring(0, 50)}..."`;
             break;
             
         case 'speaking':
@@ -451,7 +457,7 @@ function updateVoiceUI(state, message = '') {
             btn.classList.add('opacity-50');
             pulseEl.classList.add('hidden');
             statusEl.textContent = '🔊 Natalia está hablando...';
-            transcriptEl.textContent = message;
+            transcriptEl.textContent = '';
             break;
     }
 }
@@ -565,32 +571,86 @@ async function handleVoiceInput(message) {
 }
 
 // =============================================================================
-// FUNCIONES DE CHAT UI
+// JARVIS VISUALIZATION
 // =============================================================================
 
+function initJarvisVisualization() {
+    const container = document.getElementById('jarvis-particles');
+    if (!container) return;
+    
+    // Crear 16 partículas orbitales (estilo JARVIS)
+    for (let i = 0; i < 16; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'jarvis-particle';
+        
+        const angle = (i / 16) * 360;
+        const radius = 140; // Radio de órbita
+        
+        // Posicionar en círculo
+        const x = radius * Math.cos(angle * Math.PI / 180) + 160;
+        const y = radius * Math.sin(angle * Math.PI / 180) + 160;
+        
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        particle.style.animationDelay = `${i * 0.1}s`;
+        
+        container.appendChild(particle);
+    }
+    
+    // Animar rotación continua
+    animateJarvisParticles();
+}
+
+function animateJarvisParticles() {
+    const container = document.getElementById('jarvis-particles');
+    if (!container) return;
+    
+    let rotation = 0;
+    
+    setInterval(() => {
+        rotation += 0.5;
+        container.style.transform = `rotate(${rotation}deg)`;
+    }, 50);
+}
+
+function updateJarvisVisualization(state) {
+    const core = document.getElementById('jarvis-core');
+    const waveform = document.getElementById('jarvis-waveform');
+    const statusEl = document.getElementById('jarvis-status');
+    
+    if (!core || !waveform || !statusEl) return;
+    
+    switch (state) {
+        case 'idle':
+            core.classList.remove('jarvis-pulse');
+            waveform.classList.add('hidden');
+            statusEl.innerHTML = '<p class="text-cyan-400 text-lg font-light tracking-wider">SISTEMA LISTO</p>';
+            break;
+            
+        case 'listening':
+            core.classList.add('jarvis-pulse');
+            waveform.classList.add('hidden');
+            statusEl.innerHTML = '<p class="text-red-400 text-lg font-light tracking-wider animate-pulse">🎤 ESCUCHANDO...</p>';
+            break;
+            
+        case 'processing':
+            core.classList.add('jarvis-pulse');
+            waveform.classList.add('hidden');
+            statusEl.innerHTML = '<p class="text-yellow-400 text-lg font-light tracking-wider animate-pulse">⚡ PROCESANDO...</p>';
+            break;
+            
+        case 'speaking':
+            core.classList.add('jarvis-pulse');
+            waveform.classList.remove('hidden');
+            statusEl.innerHTML = '<p class="text-cyan-400 text-lg font-light tracking-wider">🔊 NATALIA HABLANDO...</p>';
+            break;
+    }
+}
+
+// Función dummy para compatibilidad (ya no mostramos mensajes)
 function addMessageToChat(role, content) {
-    const messagesContainer = document.getElementById('messages-container');
-    if (!messagesContainer) return;
-    
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message flex ${role === 'user' ? 'justify-end' : 'justify-start'}`;
-    
-    const bubbleClass = role === 'user' 
-        ? 'message-user text-white' 
-        : 'message-assistant text-slate-800 dark:text-slate-200';
-    
-    messageDiv.innerHTML = `
-        <div class="${bubbleClass} max-w-[80%] px-6 py-4 rounded-2xl shadow-lg">
-            <p class="whitespace-pre-wrap">${escapeHtml(content)}</p>
-        </div>
-    `;
-    
-    messagesContainer.appendChild(messageDiv);
-    
-    // Scroll al final
-    setTimeout(() => {
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }, 100);
+    console.log(`[${role}]:`, content);
+    // No hacemos nada - solo registramos en consola
 }
 
 function showTypingIndicator() {
@@ -722,7 +782,8 @@ async function speakText(text) {
     console.log('🔊 Generando voz con ElevenLabs...');
     
     try {
-        const url = `${CONFIG.ELEVENLABS_API_URL}${CONFIG.ELEVENLABS_VOICE_ID}`;
+        // Usar parámetro de streaming para reducir latencia
+        const url = `${CONFIG.ELEVENLABS_API_URL}${CONFIG.ELEVENLABS_VOICE_ID}/stream`;
         
         const response = await fetch(url, {
             method: 'POST',
@@ -735,11 +796,13 @@ async function speakText(text) {
                 text: text,
                 model_id: CONFIG.ELEVENLABS_MODEL,
                 voice_settings: {
-                    stability: 0.5,
-                    similarity_boost: 0.75,
+                    stability: 0.4,              // Reducido para más velocidad
+                    similarity_boost: 0.7,       // Reducido ligeramente
                     style: 0.0,
                     use_speaker_boost: true
-                }
+                },
+                optimize_streaming_latency: 3,   // Máxima optimización de latencia
+                output_format: "mp3_44100_128"   // Formato optimizado
             })
         });
         
