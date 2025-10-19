@@ -1,6 +1,6 @@
-# 💙 Natalia - Asistente de Apoyo Emocional v2.0
+# 💙 Natalia - Asistente de Apoyo Emocional v3.0
 
-**Natalia** es una psicóloga de apoyo emocional con IA para **Imagine Apps**, que integra un test de personalidad para ofrecer apoyo personalizado tanto en aspectos laborales como personales.
+**Natalia** es una psicóloga de apoyo emocional con IA para **Imagine Apps**, con **conversación VOZ A VOZ en tiempo real** como una llamada telefónica. Integra test de personalidad para ofrecer apoyo personalizado tanto en aspectos laborales como personales.
 
 ---
 
@@ -19,12 +19,13 @@
 - **Contexto persistente**: Recuerda información entre sesiones
 - **Recomendaciones específicas**: Basadas en el perfil emocional
 
-### 🔊 Conversación por Voz (NUEVO)
-- **ElevenLabs TTS**: Conversión de texto a voz de alta calidad
-- **Voz multilingüe**: Soporte para español con pronunciación natural
-- **Reproducción automática**: Las respuestas de Natalia se escuchan automáticamente
-- **Indicador visual**: Muestra "🔊 Hablando..." durante la reproducción
-- **Sin interrupciones**: El usuario escribe, Natalia responde con texto y voz
+### 🎤 Conversación VOZ A VOZ en Tiempo Real (NUEVO v3.0)
+- **Web Speech API**: Reconocimiento de voz del usuario en español
+- **Transcripción en tiempo real**: Muestra lo que estás diciendo mientras hablas
+- **Sin teclado**: 100% conversación por voz, como una llamada telefónica
+- **ElevenLabs TTS**: Respuestas de Natalia con voz natural de alta calidad
+- **Flujo completo**: Hablas → Natalia escucha → piensa → responde con voz
+- **Indicadores visuales**: Estados claros (escuchando, procesando, hablando)
 
 ### 💬 Apoyo Integral
 - **Apoyo Laboral**: Estrés, burnout, síndrome del impostor, relaciones de equipo
@@ -50,12 +51,16 @@
    ↓
 3. Resultados → Muestra tipo de personalidad y descripción
    ↓
-4. Chat con Natalia → Conversación personalizada con IA
-   • Usuario escribe mensaje
-   • Gemini genera respuesta inteligente
-   • Respuesta aparece en texto en el chat
-   • ElevenLabs convierte respuesta a voz
-   • Audio se reproduce automáticamente 🔊
+4. Conversación VOZ A VOZ con Natalia 🎤🔊
+   • Usuario toca el micrófono 🎤
+   • HABLA su mensaje (Web Speech API transcribe en tiempo real)
+   • Transcripción aparece en pantalla
+   • Al terminar de hablar, se envía a Gemini
+   • Gemini genera respuesta inteligente 🤖
+   • ElevenLabs convierte respuesta a voz 🔊
+   • Audio se reproduce automáticamente
+   • Usuario ESCUCHA la respuesta de Natalia
+   • Listo para siguiente turno de conversación
    ↓
 5. Sesiones futuras → Recuerda contexto (expira en 30 días)
 ```
