@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natalia - Tu Asistente de Apoyo Emocional | Imagine Apps</title>
+    <meta name="description" content="Natalia es tu psicóloga de apoyo emocional 24/7 en Imagine Apps. Apoyo profesional y personalizado para tu bienestar mental y laboral.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>💙</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e'
+                        },
+                        accent: {
+                            purple: '#7b2ff7',
+                            pink: '#ff0099',
+                            cyan: '#00f2ff'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-in-out',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                        'slide-down': 'slideDown 0.8s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'orb-pulse': 'orbPulse 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(40px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-40px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' }
+                        },
+                        orbPulse: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.8' },
+                            '50%': { transform: 'scale(1.1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            overflow-x: hidden;
+        }
+        
+        /* Gradient Backgrounds */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+        }
+        
+        /* Glass Effect */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-effect-dark {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Floating Orb (Natalia's presence) */
+        .orb-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        
+        .orb {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f2ff, #7b2ff7, #ff0099);
+            box-shadow: 0 0 40px rgba(123, 47, 247, 0.6),
+                        0 0 80px rgba(0, 242, 255, 0.4),
+                        inset 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: orbPulse 2s ease-in-out infinite;
+        }
+        
+        .orb::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            filter: blur(10px);
+        }
+        
+        .orb-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid rgba(123, 47, 247, 0.3);
+        }
+        
+        .orb-ring-1 {
+            width: 110px;
+            height: 110px;
+            animation: orbPulse 2s ease-in-out infinite;
+        }
+        
+        .orb-ring-2 {
+            width: 120px;
+            height: 120px;
+            animation: orbPulse 2s ease-in-out infinite 0.3s;
+        }
+        
+        /* Animated Background Stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* Chat Messages */
+        .message {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .message-user {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        }
+        
+        .message-assistant {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .message-assistant {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Smooth Transitions */
+        .transition-all-smooth {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+        
+        /* Radio Button Styles */
+        .radio-option input[type="radio"]:checked + .radio-label {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* Loading Animation */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+        
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 640px) {
+            .orb-container {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .orb {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .orb-ring-1 {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .orb-ring-2 {
+                width: 90px;
+                height: 90px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-indigo-900 transition-all duration-500">
+    
+    <!-- Animated Stars Background -->
+    <div class="stars" id="stars-container"></div>
+
+    <!-- Dark Mode Toggle -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="dark-mode-toggle" class="glass-effect dark:glass-effect-dark rounded-full p-3 shadow-lg hover:scale-110 transition-transform duration-300">
+            <svg id="icon-sun" class="w-6 h-6 text-amber-500 dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+            </svg>
+            <svg id="icon-moon" class="w-6 h-6 text-indigo-300 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8 max-w-6xl relative z-10">
+        
+        <!-- STEP 1: Welcome & Name Input -->
+        <div id="step-welcome" class="animate-fade-in">
+            <div class="text-center mb-12">
+                <!-- Orb -->
+                <div class="orb-container mx-auto mb-8">
+                    <div class="orb-ring orb-ring-2"></div>
+                    <div class="orb-ring orb-ring-1"></div>
+                    <div class="orb"></div>
+                </div>
+                
+                <h1 class="text-4xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400 bg-clip-text text-transparent mb-4">
+                    ¡Hola! Soy Natalia 💙
+                </h1>
+                <p class="text-xl text-slate-600 dark:text-slate-300 mb-8 max-w-3xl mx-auto">
+                    Tu psicóloga de apoyo emocional en <span class="font-semibold text-purple-600 dark:text-purple-400">Imagine Apps</span>
+                </p>
+            </div>
+            
+            <div class="glass-effect dark:glass-effect-dark rounded-3xl p-8 md:p-12 max-w-2xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mb-4">
+                        Antes de comenzar, ¿cómo te llamas?
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400">
+                        Así podré llamarte por tu nombre y ofrecerte una experiencia más personalizada 😊
+                    </p>
+                </div>
+                
+                <form id="name-form" class="space-y-6">
+                    <div>
+                        <label for="user-name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            Tu nombre
+                        </label>
+                        <input 
+                            type="text" 
+                            id="user-name" 
+                            name="userName"
+                            placeholder="Ej: María, Juan, Alex..."
+                            required
+                            minlength="2"
+                            maxlength="50"
+                            class="w-full px-6 py-4 bg-white/50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-4 focus:ring-purple-500/50 focus:border-purple-500 transition-all duration-300 text-lg"
+                        />
+                    </div>
+                    
+                    <button type="submit" class="w-full group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                        <span class="relative z-10">Continuar</span>
+                        <svg class="w-5 h-5 ml-2 relative z-10 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STEP 2: Personality Test -->
+        <div id="step-test" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-200 mb-4">
+                    Test de Personalidad
+                </h2>
+                <p class="text-lg text-slate-600 dark:text-slate-300">
+                    <span id="greeting-name" class="font-semibold text-purple-600 dark:text-purple-400"></span>, responde estas <span class="font-bold">14 preguntas</span> para que pueda conocerte mejor
+                </p>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="glass-effect dark:glass-effect-dark rounded-full p-2">
+                    <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="progress-text" class="text-center text-sm text-slate-600 dark:text-slate-400 mt-2">
+                    Pregunta 0 de 14
+                </p>
+            </div>
+            
+            <!-- Test Form -->
+            <form id="personality-test-form">
+                <div id="questions-container" class="space-y-6">
+                    <!-- Questions will be inserted here by JavaScript -->
+                </div>
+                
+                <div class="mt-12 text-center">
+                    <button type="submit" class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="relative z-10">Finalizar Test y Hablar con Natalia</span>
+                        <svg class="w-5 h-5 ml-2 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 3: Results & Redirect -->
+        <div id="step-results" class="hidden">
+            <div class="glass-effect dark:glass-effect-dark rounded-3xl p-8 md:p-12 text-center">
+                <div class="orb-container mx-auto mb-8">
+                    <div class="orb-ring orb-ring-2"></div>
+                    <div class="orb-ring orb-ring-1"></div>
+                    <div class="orb"></div>
+                </div>
+                
+                <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-200 mb-6">
+                    ¡Perfecto, <span id="result-name" class="text-purple-600 dark:text-purple-400"></span>!
+                </h2>
+                
+                <div class="mb-8">
+                    <div class="inline-flex items-center justify-center w-32 h-32 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-6 animate-bounce-gentle">
+                        <p id="personality-result" class="text-4xl font-bold text-white tracking-wider"></p>
+                    </div>
+                    <p id="personality-title" class="text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-4"></p>
+                    <p id="personality-description" class="text-slate-600 dark:text-slate-300 max-w-3xl mx-auto text-lg leading-relaxed"></p>
+                </div>
+                
+                <div class="space-y-4">
+                    <p class="text-slate-600 dark:text-slate-400">
+                        He guardado tu perfil. Ahora podré ofrecerte el apoyo más personalizado para ti 💙
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+                        <button id="btn-start-chat" class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                            <span class="relative z-10">Comenzar a Conversar</span>
+                            <svg class="w-5 h-5 ml-2 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: Chat with Natalia -->
+        <div id="step-chat" class="hidden">
+            <div class="glass-effect dark:glass-effect-dark rounded-3xl overflow-hidden">
+                <!-- Chat Header -->
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                            <span class="text-2xl">💙</span>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-semibold text-lg">Natalia</h3>
+                            <p class="text-white/80 text-sm flex items-center">
+                                <span id="status-indicator" class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>
+                                <span id="status-text">En línea</span>
+                            </p>
+                        </div>
+                    </div>
+                    <button id="btn-reset" class="text-white/80 hover:text-white transition-colors" title="Nueva conversación">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div id="messages-container" class="h-[500px] overflow-y-auto p-6 space-y-4 bg-white/50 dark:bg-slate-900/50">
+                    <!-- Messages will be inserted here -->
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="p-4 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <form id="chat-form" class="flex space-x-3">
+                        <input 
+                            type="text" 
+                            id="message-input" 
+                            placeholder="Escribe tu mensaje aquí..."
+                            class="flex-1 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                            required
+                        />
+                        <button 
+                            type="submit"
+                            id="btn-send"
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </button>
+                    </form>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                        Natalia usa IA para ofrecerte apoyo emocional personalizado
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/config.js"></script>
+    <script src="/static/personality.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
