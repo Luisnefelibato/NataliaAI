@@ -12,7 +12,9 @@ const AppState = {
     isListening: false,
     isSpeaking: false,
     recognition: null,
-    currentAudio: null
+    currentAudio: null,
+    silenceTimer: null,
+    lastTranscript: ''
 };
 
 // =============================================================================
@@ -334,7 +336,7 @@ function initSpeechRecognition() {
     AppState.recognition = new SpeechRecognition();
     
     AppState.recognition.lang = 'es-ES';
-    AppState.recognition.continuous = false;
+    AppState.recognition.continuous = true;  // Cambiar a true para escuchar continuamente
     AppState.recognition.interimResults = true;
     AppState.recognition.maxAlternatives = 1;
     
@@ -351,22 +353,40 @@ function initSpeechRecognition() {
         for (let i = event.resultIndex; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript;
             if (event.results[i].isFinal) {
-                finalTranscript += transcript;
+                finalTranscript += transcript + ' ';
             } else {
                 interimTranscript += transcript;
             }
         }
         
+        // Actualizar último transcript
+        if (finalTranscript) {
+            AppState.lastTranscript += finalTranscript;
+        }
+        
         // Mostrar transcripción en tiempo real
         const transcriptEl = document.getElementById('voice-transcript');
         if (transcriptEl) {
-            transcriptEl.textContent = finalTranscript || interimTranscript || 'Escuchando...';
+            const currentText = AppState.lastTranscript + (interimTranscript || '');
+            transcriptEl.textContent = currentText || 'Escuchando...';
         }
         
-        // Si hay transcripción final, procesarla
-        if (finalTranscript) {
-            console.log('📝 Transcripción final:', finalTranscript);
-            handleVoiceInput(finalTranscript.trim());
+        // Detectar silencio: resetear timer cada vez que hay nueva entrada
+        if (AppState.silenceTimer) {
+            clearTimeout(AppState.silenceTimer);
+        }
+        
+        // Si hay algo transcrito, esperar 2 segundos de silencio para procesar
+        if (AppState.lastTranscript.trim().length > 0 || finalTranscript.trim().length > 0) {
+            AppState.silenceTimer = setTimeout(() => {
+                const fullTranscript = AppState.lastTranscript.trim();
+                if (fullTranscript && !AppState.isProcessing) {
+                    console.log('📝 Transcripción completa (silencio detectado):', fullTranscript);
+                    AppState.recognition.stop();
+                    AppState.lastTranscript = ''; // Reset
+                    handleVoiceInput(fullTranscript);
+                }
+            }, 2000); // 2 segundos de silencio
         }
     };
     
@@ -387,6 +407,12 @@ function initSpeechRecognition() {
     AppState.recognition.onend = () => {
         console.log('🎤 Reconocimiento de voz terminado');
         AppState.isListening = false;
+        
+        // Limpiar timer de silencio
+        if (AppState.silenceTimer) {
+            clearTimeout(AppState.silenceTimer);
+            AppState.silenceTimer = null;
+        }
         
         if (!AppState.isProcessing && !AppState.isSpeaking) {
             updateVoiceUI('idle');
@@ -515,14 +541,16 @@ async function handleVoiceInput(message) {
         // Guardar historial
         saveConversationHistory();
         
-        // Reproducir respuesta con voz
+        // Estado: Gemini terminó, ahora generando voz
         AppState.isProcessing = false;
-        AppState.isSpeaking = true;
-        updateVoiceUI('speaking', response.substring(0, 100) + '...');
-        updateStatus('🔊 Hablando...', 'processing');
+        updateVoiceUI('processing', 'Generando voz...');
+        updateStatus('Generando voz...', 'processing');
         
         try {
+            // speakText cambiará el estado a 'speaking' cuando el audio empiece
             await speakText(response);
+            
+            // Audio terminó
             AppState.isSpeaking = false;
             updateVoiceUI('idle', 'Conversación lista. Habla de nuevo.');
             updateStatus('En línea', 'online');
@@ -826,6 +854,10 @@ async function speakText(text) {
         return new Promise((resolve, reject) => {
             audio.onplay = () => {
                 console.log('🔊 Reproduciendo audio...');
+                // AHORA SÍ cambiar a estado "HABLANDO"
+                AppState.isSpeaking = true;
+                updateVoiceUI('speaking', '');
+                updateStatus('🔊 Hablando...', 'processing');
             };
             
             audio.onended = () => {
