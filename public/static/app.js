@@ -8,7 +8,11 @@ const AppState = {
     userName: '',
     userContext: null,
     conversationHistory: [],
-    isProcessing: false
+    isProcessing: false,
+    isListening: false,
+    isSpeaking: false,
+    recognition: null,
+    currentAudio: null
 };
 
 // =============================================================================
@@ -97,10 +101,10 @@ function setupEventListeners() {
         btnStartChat.addEventListener('click', handleStartChat);
     }
     
-    // STEP 4: Chat
-    const chatForm = document.getElementById('chat-form');
-    if (chatForm) {
-        chatForm.addEventListener('submit', handleChatSubmit);
+    // STEP 4: Conversación por voz
+    const btnVoice = document.getElementById('btn-voice');
+    if (btnVoice) {
+        btnVoice.addEventListener('click', handleVoiceToggle);
     }
     
     // Botón de reset
@@ -108,6 +112,9 @@ function setupEventListeners() {
     if (btnReset) {
         btnReset.addEventListener('click', handleReset);
     }
+    
+    // Inicializar reconocimiento de voz
+    initSpeechRecognition();
 }
 
 // =============================================================================
@@ -291,41 +298,179 @@ async function sendWelcomeMessage() {
     saveConversationHistory();
     
     // Reproducir mensaje de bienvenida con voz
+    AppState.isSpeaking = true;
+    updateVoiceUI('speaking', welcomeMsg.substring(0, 100) + '...');
+    updateStatus('🔊 Hablando...', 'processing');
+    
     try {
-        updateStatus('Generando voz...', 'processing');
         await speakText(welcomeMsg);
+        AppState.isSpeaking = false;
+        updateVoiceUI('idle', 'Conversación lista. Habla conmigo.');
         updateStatus('En línea', 'online');
     } catch (error) {
         console.error('❌ Error al generar voz de bienvenida:', error);
+        AppState.isSpeaking = false;
+        updateVoiceUI('idle');
         updateStatus('En línea', 'online');
     }
 }
 
 // =============================================================================
-// STEP 4: CHAT CON NATALIA
+// STEP 4: CONVERSACIÓN POR VOZ CON NATALIA
 // =============================================================================
 
-async function handleChatSubmit(e) {
-    e.preventDefault();
-    
-    if (AppState.isProcessing) {
-        console.log('⏳ Ya hay un mensaje en proceso...');
+// Inicializar Web Speech API
+function initSpeechRecognition() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        console.error('❌ Speech Recognition no soportado en este navegador');
+        alert('Tu navegador no soporta reconocimiento de voz. Usa Chrome, Edge o Safari.');
         return;
     }
     
-    const input = document.getElementById('message-input');
-    const message = input.value.trim();
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    AppState.recognition = new SpeechRecognition();
     
-    if (!message) return;
+    AppState.recognition.lang = 'es-ES';
+    AppState.recognition.continuous = false;
+    AppState.recognition.interimResults = true;
+    AppState.recognition.maxAlternatives = 1;
+    
+    AppState.recognition.onstart = () => {
+        console.log('🎤 Reconocimiento de voz iniciado');
+        AppState.isListening = true;
+        updateVoiceUI('listening');
+    };
+    
+    AppState.recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript;
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+        
+        // Mostrar transcripción en tiempo real
+        const transcriptEl = document.getElementById('voice-transcript');
+        if (transcriptEl) {
+            transcriptEl.textContent = finalTranscript || interimTranscript || 'Escuchando...';
+        }
+        
+        // Si hay transcripción final, procesarla
+        if (finalTranscript) {
+            console.log('📝 Transcripción final:', finalTranscript);
+            handleVoiceInput(finalTranscript.trim());
+        }
+    };
+    
+    AppState.recognition.onerror = (event) => {
+        console.error('❌ Error en reconocimiento de voz:', event.error);
+        AppState.isListening = false;
+        
+        if (event.error === 'no-speech') {
+            updateVoiceUI('idle', 'No te escuché. Intenta de nuevo.');
+        } else if (event.error === 'not-allowed') {
+            updateVoiceUI('idle', 'Permiso de micrófono denegado');
+            alert('Necesito permiso para usar el micrófono. Por favor, permite el acceso.');
+        } else {
+            updateVoiceUI('idle', 'Error al escuchar. Intenta de nuevo.');
+        }
+    };
+    
+    AppState.recognition.onend = () => {
+        console.log('🎤 Reconocimiento de voz terminado');
+        AppState.isListening = false;
+        
+        if (!AppState.isProcessing && !AppState.isSpeaking) {
+            updateVoiceUI('idle');
+        }
+    };
+}
+
+// Toggle de grabación de voz
+function handleVoiceToggle() {
+    if (AppState.isProcessing || AppState.isSpeaking) {
+        console.log('⏳ Ya hay una operación en proceso...');
+        return;
+    }
+    
+    if (AppState.isListening) {
+        // Detener escucha
+        AppState.recognition.stop();
+        updateVoiceUI('idle');
+    } else {
+        // Iniciar escucha
+        try {
+            AppState.recognition.start();
+        } catch (error) {
+            console.error('❌ Error al iniciar reconocimiento:', error);
+            alert('Error al acceder al micrófono. Verifica los permisos.');
+        }
+    }
+}
+
+// Actualizar UI de control de voz
+function updateVoiceUI(state, message = '') {
+    const btn = document.getElementById('btn-voice');
+    const statusEl = document.getElementById('voice-status');
+    const transcriptEl = document.getElementById('voice-transcript');
+    const pulseEl = document.getElementById('listening-pulse');
+    
+    if (!btn || !statusEl || !transcriptEl || !pulseEl) return;
+    
+    switch (state) {
+        case 'idle':
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+            pulseEl.classList.add('hidden');
+            statusEl.textContent = message || 'Toca el micrófono para hablar';
+            transcriptEl.textContent = '';
+            break;
+            
+        case 'listening':
+            btn.disabled = false;
+            pulseEl.classList.remove('hidden');
+            statusEl.textContent = '🎤 Escuchando...';
+            transcriptEl.textContent = 'Habla ahora...';
+            break;
+            
+        case 'processing':
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            pulseEl.classList.add('hidden');
+            statusEl.textContent = '🤖 Natalia está pensando...';
+            transcriptEl.textContent = message;
+            break;
+            
+        case 'speaking':
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            pulseEl.classList.add('hidden');
+            statusEl.textContent = '🔊 Natalia está hablando...';
+            transcriptEl.textContent = message;
+            break;
+    }
+}
+
+// Procesar entrada de voz
+async function handleVoiceInput(message) {
+    if (!message || message.length === 0) {
+        updateVoiceUI('idle', 'No te escuché. Intenta de nuevo.');
+        return;
+    }
+    
+    console.log('💬 Usuario dijo:', message);
     
     // Validar longitud
     if (message.length > CONFIG.MAX_MESSAGE_LENGTH) {
-        alert(`El mensaje es demasiado largo. Máximo ${CONFIG.MAX_MESSAGE_LENGTH} caracteres.`);
+        updateVoiceUI('idle', 'Mensaje demasiado largo');
+        await speakText('Tu mensaje es demasiado largo. Por favor, sé más breve.');
         return;
     }
-    
-    // Limpiar input
-    input.value = '';
     
     // Agregar mensaje del usuario al chat
     addMessageToChat('user', message);
@@ -336,10 +481,8 @@ async function handleChatSubmit(e) {
         content: message
     });
     
-    // Mostrar indicador de escritura
-    showTypingIndicator();
-    
-    // Llamar a la API
+    // Actualizar UI
+    updateVoiceUI('processing', `"${message}"`);
     AppState.isProcessing = true;
     updateStatus('Procesando...', 'processing');
     
@@ -354,10 +497,7 @@ async function handleChatSubmit(e) {
         
         console.log('✅ Respuesta recibida:', response.substring(0, 100) + '...');
         
-        // Remover indicador de escritura
-        removeTypingIndicator();
-        
-        // Agregar respuesta de Natalia
+        // Agregar respuesta de Natalia al chat
         addMessageToChat('assistant', response);
         
         // Agregar al historial
@@ -369,43 +509,58 @@ async function handleChatSubmit(e) {
         // Guardar historial
         saveConversationHistory();
         
-        // Convertir respuesta a voz con ElevenLabs
-        updateStatus('Generando voz...', 'processing');
+        // Reproducir respuesta con voz
+        AppState.isProcessing = false;
+        AppState.isSpeaking = true;
+        updateVoiceUI('speaking', response.substring(0, 100) + '...');
+        updateStatus('🔊 Hablando...', 'processing');
+        
         try {
             await speakText(response);
+            AppState.isSpeaking = false;
+            updateVoiceUI('idle', 'Conversación lista. Habla de nuevo.');
             updateStatus('En línea', 'online');
         } catch (voiceError) {
             console.error('❌ Error al generar voz:', voiceError);
+            AppState.isSpeaking = false;
+            updateVoiceUI('idle', 'Error al reproducir voz');
             updateStatus('En línea', 'online');
         }
         
     } catch (error) {
         console.error('❌ Error al procesar mensaje:', error);
         
-        removeTypingIndicator();
-        
         // Mostrar mensaje de error amigable
         let errorMessage = 'Lo siento, tuve un problema al procesar tu mensaje. ';
         
         if (error.message.includes('API_KEY_INVALID')) {
-            errorMessage += 'Parece que hay un problema con la configuración de la API. Por favor, contacta al administrador.';
+            errorMessage += 'Parece que hay un problema con la configuración de la API.';
         } else if (error.message.includes('RATE_LIMIT')) {
-            errorMessage += 'He recibido demasiadas solicitudes. Por favor, espera un momento e intenta de nuevo.';
+            errorMessage += 'He recibido demasiadas solicitudes. Espera un momento.';
         } else if (error.message.includes('NO_RESPONSE')) {
-            errorMessage += 'No recibí una respuesta válida. Por favor, intenta reformular tu mensaje.';
+            errorMessage += 'No recibí una respuesta válida. Intenta de nuevo.';
         } else {
-            errorMessage += 'Intenta de nuevo en un momento. 💙';
+            errorMessage += 'Intenta de nuevo en un momento.';
         }
         
         addMessageToChat('assistant', errorMessage);
+        
+        // Reproducir error por voz
+        try {
+            await speakText(errorMessage);
+        } catch (voiceError) {
+            console.error('❌ Error al reproducir error:', voiceError);
+        }
+        
+        updateVoiceUI('idle', 'Error. Intenta de nuevo.');
         updateStatus('Error', 'error');
         
-        // Restaurar estado después de 3 segundos
         setTimeout(() => {
             updateStatus('En línea', 'online');
         }, 3000);
     } finally {
         AppState.isProcessing = false;
+        AppState.isSpeaking = false;
     }
 }
 
@@ -601,30 +756,32 @@ async function speakText(text) {
         // Reproducir el audio
         const audio = new Audio(audioUrl);
         
+        // Guardar referencia al audio actual
+        AppState.currentAudio = audio;
+        
         // Promesa para esperar a que termine la reproducción
         return new Promise((resolve, reject) => {
             audio.onplay = () => {
                 console.log('🔊 Reproduciendo audio...');
-                updateStatus('🔊 Hablando...', 'processing');
             };
             
             audio.onended = () => {
                 console.log('✅ Audio reproducido completamente');
                 URL.revokeObjectURL(audioUrl); // Limpiar memoria
-                updateStatus('En línea', 'online');
+                AppState.currentAudio = null;
                 resolve();
             };
             
             audio.onerror = (error) => {
                 console.error('❌ Error al reproducir audio:', error);
                 URL.revokeObjectURL(audioUrl);
-                updateStatus('En línea', 'online');
+                AppState.currentAudio = null;
                 reject(error);
             };
             
             audio.play().catch(error => {
                 console.error('❌ Error al iniciar reproducción:', error);
-                updateStatus('En línea', 'online');
+                AppState.currentAudio = null;
                 reject(error);
             });
         });

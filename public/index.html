@@ -473,28 +473,35 @@
                     <!-- Messages will be inserted here -->
                 </div>
                 
-                <!-- Chat Input -->
-                <div class="p-4 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
-                    <form id="chat-form" class="flex space-x-3">
-                        <input 
-                            type="text" 
-                            id="message-input" 
-                            placeholder="Escribe tu mensaje aquí..."
-                            class="flex-1 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
-                            required
-                        />
+                <!-- Voice Control -->
+                <div class="p-6 bg-white/50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-col items-center space-y-4">
+                        <!-- Botón de Micrófono -->
                         <button 
-                            type="submit"
-                            id="btn-send"
-                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            id="btn-voice"
+                            class="relative w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center group"
                         >
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            <!-- Ícono de micrófono -->
+                            <svg id="mic-icon" class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                             </svg>
+                            
+                            <!-- Animación de pulso cuando está escuchando -->
+                            <div id="listening-pulse" class="hidden absolute inset-0 rounded-full animate-ping bg-red-500 opacity-75"></div>
                         </button>
-                    </form>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
-                        Natalia usa IA para ofrecerte apoyo emocional personalizado
+                        
+                        <!-- Texto de estado -->
+                        <div class="text-center">
+                            <p id="voice-status" class="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                                Toca el micrófono para hablar
+                            </p>
+                            <p id="voice-transcript" class="text-sm text-slate-500 dark:text-slate-400 min-h-[20px]">
+                                <!-- Transcripción en tiempo real -->
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 text-center">
+                        💬 Conversación por voz • Natalia escucha y responde con voz natural
                     </p>
                 </div>
             </div>
