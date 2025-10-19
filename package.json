@@ -1,6 +1,6 @@
 {
   "name": "natalia-psicologia-app",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Natalia - Asistente de Apoyo Emocional con Test de Personalidad para Imagine Apps",
   "type": "module",
   "scripts": {

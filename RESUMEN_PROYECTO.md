@@ -27,6 +27,13 @@ El test evalúa múltiples dimensiones:
 - **Recomendaciones Específicas**: Genera sugerencias basadas en el análisis
 - **Alertas Inteligentes**: Detecta situaciones críticas (burnout, ansiedad alta)
 
+### 3.5. **🔊 Conversación por Voz con ElevenLabs** ✅ NUEVO
+- **Text-to-Speech (TTS)**: Conversión automática de respuestas a voz
+- **Voz Natural**: ElevenLabs eleven_multilingual_v2 para español
+- **Reproducción Automática**: Cada respuesta de Natalia se escucha con voz
+- **Indicador Visual**: Muestra "🔊 Hablando..." durante reproducción
+- **Experiencia Completa**: Usuario escribe → Gemini responde → ElevenLabs habla
+
 ### 4. **Personalización Total de Natalia** ✅
 
 **Natalia ahora ES:**

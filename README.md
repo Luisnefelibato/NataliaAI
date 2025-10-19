@@ -19,6 +19,13 @@
 - **Contexto persistente**: Recuerda información entre sesiones
 - **Recomendaciones específicas**: Basadas en el perfil emocional
 
+### 🔊 Conversación por Voz (NUEVO)
+- **ElevenLabs TTS**: Conversión de texto a voz de alta calidad
+- **Voz multilingüe**: Soporte para español con pronunciación natural
+- **Reproducción automática**: Las respuestas de Natalia se escuchan automáticamente
+- **Indicador visual**: Muestra "🔊 Hablando..." durante la reproducción
+- **Sin interrupciones**: El usuario escribe, Natalia responde con texto y voz
+
 ### 💬 Apoyo Integral
 - **Apoyo Laboral**: Estrés, burnout, síndrome del impostor, relaciones de equipo
 - **Apoyo Personal**: Bienestar emocional, ansiedad, autoestima, relaciones
@@ -44,6 +51,11 @@
 3. Resultados → Muestra tipo de personalidad y descripción
    ↓
 4. Chat con Natalia → Conversación personalizada con IA
+   • Usuario escribe mensaje
+   • Gemini genera respuesta inteligente
+   • Respuesta aparece en texto en el chat
+   • ElevenLabs convierte respuesta a voz
+   • Audio se reproduce automáticamente 🔊
    ↓
 5. Sesiones futuras → Recuerda contexto (expira en 30 días)
 ```

@@ -2,7 +2,7 @@
 
 **Status:** ✅ **FULLY OPERATIONAL**  
 **Date:** 2025-10-19  
-**Version:** 2.0.0
+**Version:** 2.1.0 (Voice Integration)
 
 ---
 
@@ -52,14 +52,22 @@ Injects 50+ lines of context including:
 - Specific recommendations based on test results
 ```
 
-### 4. **API Error Handling Fix** ✅
+### 4. **🔊 Voice Conversation with ElevenLabs** ✅ NEW
+- **Text-to-Speech Integration:** Automatic voice generation for all Natalia responses
+- **Natural Spanish Voice:** Using ElevenLabs eleven_multilingual_v2 model
+- **Auto-Play:** Voice plays automatically after text response appears
+- **Visual Indicator:** Shows "🔊 Hablando..." status during playback
+- **Seamless Experience:** User types → Gemini responds → ElevenLabs speaks
+- **Memory Management:** Automatic cleanup with URL.revokeObjectURL()
+
+### 5. **API Error Handling Fix** ✅
 - **403 Error:** Now shows "API_KEY_INVALID" with clear instructions
 - **429 Error:** Rate limit message in Spanish
 - **400 Error:** Invalid request guidance
 - **Network Errors:** Offline detection
 - All errors displayed in user-friendly Spanish
 
-### 5. **Unified Design System** ✅
+### 6. **Unified Design System** ✅
 - **Color Palette:** Integrated blue/purple/cyan gradients
 - **Dark Mode:** Persistent toggle with localStorage
 - **Light Mode:** Clean, accessible alternative
