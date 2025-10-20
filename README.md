@@ -316,7 +316,7 @@ pm2 start ecosystem.config.cjs
 
 ## 📄 Licencia
 
-MIT License - Libre para uso personal y comercial
+MIT License - Libre para uso personal By Luisfercode@2025
 
 ---
 
@@ -324,7 +324,7 @@ MIT License - Libre para uso personal y comercial
 
 - **Concepto**: Asistente de apoyo emocional para Imagine Apps
 - **Diseño**: Inspirado en Jarvis (Iron Man)
-- **IA**: Google Gemini 2.0 Flash
+- **IA**: Native
 - **Framework**: Vanilla JavaScript + TailwindCSS
 - **Despliegue**: Cloudflare Pages
 
@@ -342,4 +342,4 @@ Si encuentras problemas:
 
 **¡Natalia está lista para apoyarte! 💙**
 
-*Versión 2.0 - Enero 2025*
+*Versión 1.0 - Octubre 2025*
